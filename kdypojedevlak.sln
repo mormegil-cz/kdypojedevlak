@@ -7,6 +7,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "KdyPojedeVlak.Web", "KdyPoj
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KdyPojedeVlak.Web.Tests", "KdyPojedeVlak.Web.Tests\KdyPojedeVlak.Web.Tests.csproj", "{2F97A107-A990-4CC4-89BF-1F9E1B6E8D53}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Workflows", "Workflows", "{4576FE3B-605E-497B-A657-A8E0A82FFC98}"
+	ProjectSection(SolutionItems) = preProject
+		.github\workflows\dotnet.yml = .github\workflows\dotnet.yml
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
