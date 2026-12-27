@@ -24,6 +24,9 @@ public class CalendarNamerTests
             AddAll(Dt(2020, 4, 30), 3, "jede 30.\u00A0IV.\u00A0– 2.\u00A0V.");
             Add("1001", Dt(2021, 4, 30), Dt(2021, 5, 3), "jede 30.\u00A0IV., 3.\u00A0V.");
             Add("1101", Dt(2021, 4, 30), Dt(2021, 5, 3), "jede 30.\u00A0IV., 1., 3.\u00A0V.");
+            Add("11111001111100111110011111001" + new string('0', 50), Dt(2025, 6, 30), Dt(2025, 9, 16),
+                "jede 30.\u00A0VI.\u00A0– 4.\u00A0VII., 7.–11., 14.–18., 21.–25., 28.\u00A0VII.");
+            Add("11101", Dt(2025, 12, 31), Dt(2026, 1, 4), "jede 31.\u00A0XII.\u00A0– 2.\u00A0I., 4.\u00A0I.");
             Add("1111100111110001", Dt(2021, 3, 1), Dt(2021, 3, 16), "jede ⚒\uFE0E, nejede 15.\u00A0III.");
             Add("1111100100010001", Dt(2021, 3, 1), Dt(2021, 3, 16), "jede ⚒\uFE0E, nejede 9.–11., 15.\u00A0III.");
             Add("11ee11wwweewwwwweewww11ee11111ee1H111ee11111ee11111eeH1111ee11111", Dt(2025, 9, 25), Dt(2025, 11, 28), "jede ⚒\uFE0E, nejede 1.–15.\u00A0X.");

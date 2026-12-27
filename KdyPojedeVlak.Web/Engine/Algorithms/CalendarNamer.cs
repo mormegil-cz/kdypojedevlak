@@ -439,101 +439,44 @@ public static class CalendarNamer
         return result.ToString();
     }
 
-    private enum RunState
-    {
-        Outside,
-        InsideRun,
-        InnerDontCare
-    }
-
     private static StringBuilder AppendListOfDays(StringBuilder result, SortedSet<DateTime> dates,
         SortedSet<DateTime> dontCareDates)
     {
-        var currStart = DateTime.MinValue;
-        var currEnd = DateTime.MinValue;
-        var prevDateAny = DateTime.MinValue;
-        var currMonth = -1;
-        var first = true;
-        var state = RunState.Outside;
-
         var allDates = new SortedSet<DateTime>(dates);
         allDates.UnionWith(dontCareDates);
+
+        DateTime? start = null;
+        var end = DateTime.MinValue;
+        var previous = DateTime.MinValue;
+        var newRange = true;
         foreach (var date in allDates)
         {
-            var continues = prevDateAny == date.AddDays(-1);
-            var insideDate = dates.Contains(date);
+            // Don't-care dates can bridge a gap, but cannot start or end a range.
+            if (previous != date.AddDays(-1)) newRange = true;
+            previous = date;
+            if (!dates.Contains(date)) continue;
 
-            if (continues)
+            if (newRange)
             {
-                if (insideDate)
+                if (start.HasValue)
                 {
-                    if (state == RunState.Outside)
-                    {
-                        currMonth = currStart <= DateTime.MinValue ? -1 : currEnd.Month;
-                        first = currStart <= DateTime.MinValue;
-                        currStart = date;
-                    }
-
-                    currEnd = date;
-                    state = RunState.InsideRun;
-                }
-                else
-                {
-                    state = state == RunState.Outside ? RunState.Outside : RunState.InnerDontCare;
-                }
-            }
-            else
-            {
-                if (state != RunState.Outside)
-                {
-                    AppendDateRange(result, currStart, currEnd, currMonth, first);
+                    AppendDateRange(result, start.Value, end, date.Month);
+                    result.Append(", ");
                 }
 
-                if (insideDate)
-                {
-                    state = RunState.InsideRun;
-                    currMonth = currStart <= DateTime.MinValue ? -1 : currEnd.Month;
-                    first = currStart <= DateTime.MinValue;
-                    currStart = date;
-                    currEnd = date;
-                }
-                else
-                {
-                    state = RunState.Outside;
-                }
+                start = date;
+                newRange = false;
             }
 
-            prevDateAny = date;
+            end = date;
         }
 
-        if (state != RunState.Outside)
-        {
-            AppendDateRange(result, currStart, currEnd, currMonth, first);
-        }
-
-        result.Append('\u00A0');
-        result.Append(monthToRoman[currEnd.Month]);
-        result.Append('.');
-
+        if (start.HasValue) AppendDateRange(result, start.Value, end, null);
         return result;
     }
 
-    private static void AppendDateRange(StringBuilder result, DateTime start, DateTime end, int currMonth, bool first)
+    private static void AppendDateRange(StringBuilder result, DateTime start, DateTime end, int? nextMonth)
     {
-        if (start <= DateTime.MinValue) return;
-
-        if (!first)
-        {
-            if (currMonth > 0 && start.Month != currMonth)
-            {
-                result.Append('\u00A0');
-                result.Append(monthToRoman[currMonth]);
-                result.Append('.');
-            }
-
-            result.Append(", ");
-        }
-
         result.Append(start.Day);
         result.Append('.');
         if (start.Month != end.Month)
@@ -543,9 +486,10 @@ public static class CalendarNamer
             result.Append('.');
         }
 
+        var isRange = (end - start).TotalDays >= 2;
         if (end != start)
         {
-            if ((end - start).TotalDays >= 2)
+            if (isRange)
             {
                 if (start.Month == end.Month)
                 {
@@ -562,6 +506,14 @@ public static class CalendarNamer
             }
 
             result.Append(end.Day);
+            result.Append('.');
+        }
+
+        // A dash spanning two months needs a month on both sides, even if the list continues.
+        if (end.Month != nextMonth || (isRange && start.Month != end.Month))
+        {
+            result.Append('\u00A0');
+            result.Append(monthToRoman[end.Month]);
             result.Append('.');
         }
     }
